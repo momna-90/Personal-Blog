@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title> My Blog</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+  <!-- Header -->
+ <header class="bg-blue-600 text-white p-6 text-center shadow-md">
+    <h1 class="text-3xl font-bold">🌸 Momna's Blog</h1>
+    <p class="text-sm">Sharing thoughts on Tech, Travel & Food</p>
+  </header>
+
+  <!-- Controls -->
+  <section class="max-w-5xl mx-auto mt-6 p-4 flex flex-col md:flex-row justify-between items-center gap-3">
+    <!-- Category Filter -->
+    <div>
+      <select id="categoryFilter" class="p-2 border rounded">
+        <option value="All">All Categories</option>
+        <option value="Tech">Tech</option>
+        <option value="Travel">Travel</option>
+        <option value="Food">Food</option>
+      </select>
+    </div>
+    <!-- Search -->
+    <div>
+      <input id="searchInput" type="text" placeholder="Search posts..." class="p-2 border rounded w-60">
+    </div>
+  </section>
+
+  <!-- Blog Posts -->
+  <main class="max-w-5xl mx-auto mt-6 p-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-6" id="postsContainer">
+    <!-- Cards will be inserted here -->
+  </main>
+
+  <!-- Pagination -->
+  <div class="flex justify-center mt-6 space-x-2" id="pagination"></div>
+
+  <script>
+    // Sample Blog Posts Data with Google image URLs
+    const posts = [
+  { id: 1, title: "Learning JavaScript Basics", category: "Tech", date: "2025-08-01", image: "images/js-basics.jfif", description: "Getting started with JavaScript fundamentals." },
+  { id: 2, title: "Exploring the Mountains", category: "Travel", date: "2025-07-21", image: "images/exploring-mountains.jpg", description: "A beautiful journey through the northern mountains." },
+  { id: 3, title: "Delicious Street Food", category: "Food", date: "2025-07-10", image: "images/street-food.jpg", description: "Best street food you must try!" },
+  { id: 4, title: "React vs Vue vs Angular", category: "Tech", date: "2025-06-29", image: "images/react-vu.webp", description: "Comparing top frontend frameworks." },
+  { id: 5, title: "City Night Lights Photography", category: "Travel", date: "2025-05-15", image: "images/city-night.jfif", description: "Capturing the beauty of glowing skylines and night vibes." },
+  { id: 6, title: "Homemade Pizza Recipe", category: "Food", date: "2025-05-01", image: "images/pizza.jfif", description: "Make a cheesy pizza at home easily." },
+  { id: 7, title: "AI in 2025", category: "Tech", date: "2025-04-20", image: "images/AI.jfif", description: "The rise of AI tools in everyday life." },
+  { id: 8, title: "Autumn Park Walks", category: "Travel", date: "2025-04-05", image: "images/autumn.jpg", description: "Enjoying peaceful walks surrounded by colorful autumn leaves." }
+];
+
+    const postsPerPage = 6;
+    let currentPage = 1;
+    let filteredPosts = [...posts];
+
+    // Render posts
+    function renderPosts() {
+      const container = document.getElementById("postsContainer");
+      container.innerHTML = "";
+
+      const start = (currentPage - 1) * postsPerPage;
+      const end = start + postsPerPage;
+      const paginatedPosts = filteredPosts.slice(start, end);
+
+      if (paginatedPosts.length === 0) {
+        container.innerHTML = `<p class="col-span-3 text-center text-gray-500">No posts found.</p>`;
+        return;
+      }
+
+      paginatedPosts.forEach(post => {
+        const card = document.createElement("div");
+        card.className = "bg-white rounded-lg shadow hover:shadow-lg transition overflow-hidden";
+        card.innerHTML = `
+         <img src="${post.image}" alt="${post.title}" 
+ class="w-full sm:w-80 md:w-96 h-64 object-cover transform hover:scale-105 transition duration-300 mx-auto">
+
+          <div class="p-4">
+            <h2 class="font-bold text-lg">${post.title}</h2>
+            <p class="text-sm text-gray-500">${post.date} • ${post.category}</p>
+            <p class="mt-2 text-gray-700">${post.description}</p>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      renderPagination();
+    }
+
+    // Render pagination
+    function renderPagination() {
+      const pagination = document.getElementById("pagination");
+      pagination.innerHTML = "";
+
+      const totalPages = Math.ceil(filteredPosts.length / postsPerPage);
+      for (let i = 1; i <= totalPages; i++) {
+        const btn = document.createElement("button");
+        btn.textContent = i;
+       btn.className = `px-3 py-1 rounded ${i === currentPage ? "bg-blue-600 text-white" : "bg-gray-200 hover:bg-gray-300"}`;
+
+        btn.addEventListener("click", () => {
+          currentPage = i;
+          renderPosts();
+        });
+        pagination.appendChild(btn);
+      }
+    }
+
+    // Filter by category
+    document.getElementById("categoryFilter").addEventListener("change", (e) => {
+      const category = e.target.value;
+      currentPage = 1;
+      filteredPosts = category === "All" ? [...posts] : posts.filter(post => post.category === category);
+      renderPosts();
+    });
+
+    // Search by title
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      const keyword = e.target.value.toLowerCase();
+      currentPage = 1;
+      filteredPosts = posts.filter(post => post.title.toLowerCase().includes(keyword));
+      renderPosts();
+    });
+
+    // Initial render
+    renderPosts();
+  </script>
+</body>
+</html>
